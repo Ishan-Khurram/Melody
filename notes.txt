@@ -1,0 +1,111 @@
+Config folder:
+source of "truth", keep hard coded string and numbers in here to avoid constant retweaks.
+includes:
+    config.py - paths, envs.
+
+auth folder:
+Handles authentications with external API's.
+includes:
+    spotify refresh tokens
+    google sheet functions to load client keys
+
+io folder (input/output):
+code that deals with writing my data, not spotifys.
+includes:
+    sheets.py - append rows
+    state.py - write/read state.json?
+    cache.py - localcaches for audio features and artist genres. (JSON files so i dont refetch tracks.)
+
+spotify folder:
+all comms with the spotify api
+includes:
+    recently played.py - fetch recent plays
+    features.py - batch get audio features (track ids, date and time, etc.)
+    artists.py - get all artist genres
+
+pipeline folder:
+basically everything else, everything that runs the show. One place to fetch everything so main code chunks are spread
+throughout everything.
+includes:
+    ingest.py - main function that actually runs everything.
+    rollup.py - my weekly email that wraps up my week of listening.
+
+utils folder:
+tiny helpers that dont really belond anywhere else
+
+
+scripts folder:
+entry points that i run in the command line. Keeps the run lop seperate from the pipeline code. Can add other scripts
+later if need be.
+includes:
+    backfill.py - basically writes data from earlier non tracked days that might not have been written.
+
+data folder:
+can contain local storage of all data.
+
+tests folder:
+tests to ensure functions behave correctly.
+
+THE LOOP:
+1. fetch from spotify
+2. normalize to schema.
+3. enrich with features and genres
+4. dedupe with state
+5. write to sheets
+6. update state cursor.
+
+
+Phase 1:
+lay down the foundation for everything.
+
+create functions for appending values to sheets.
+config/columns.py - lock in the header order.
+io/state.py - implement JSON read/writes for last_seen_ms
+auth/google.py - get a working append rows
+
+end point for phase 1, Can i write a dummy line of data to sheets?
+
+phase 2 - spotify connection:
+auth/spotify.py - refresh token flow needed to access account data.
+spotify/recently_played - fetch data from spotify normalize the data.
+
+end point for phase 2, test: print normalized plays into readable and scrapable data.
+
+phase 3 - enrichment
+"the act of adding data to a field to make it a more complete data set."
+
+create cache of artist data - their genre, and whatever else.
+when pinging a song, request the data of the actual track and the time listened to, but backfill artist data with the cache.
+
+spotify/features.py - request audio features with cache
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
